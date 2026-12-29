@@ -1,21 +1,16 @@
 package com.medcy1.wateros.launcher.model
 
 import android.content.Intent
-import android.graphics.drawable.Drawable
-
-enum class AppCategory {
-    ALL,
-    FAVORITES,
-    MEDIA,
-    TOOLS
-}
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 
 data class AppItem(
     val packageName: String,
     val label: String,
-    val icon: Drawable,
-    val banner: Drawable? = null,
-    val launchIntent: Intent? = null,
-    val isFavorite: Boolean = false,
-    val category: AppCategory = AppCategory.ALL
+    /** Rasterised once at load so tiles and the screen draw synchronously. */
+    val icon: ImageBitmap,
+    val banner: ImageBitmap?,
+    val launchIntent: Intent?,
+    /** Average colour of the icon, used for banner-less tiles and the ambient house light. */
+    val tint: Color,
 )

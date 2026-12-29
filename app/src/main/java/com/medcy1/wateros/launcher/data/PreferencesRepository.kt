@@ -1,82 +1,63 @@
 package com.medcy1.wateros.launcher.data
 
 import android.content.Context
-import android.content.SharedPreferences
 import com.medcy1.wateros.launcher.model.ThemeOption
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
 class PreferencesRepository(context: Context) {
 
-    private val prefs: SharedPreferences =
-        context.getSharedPreferences("wateros_prefs", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences("wateros_prefs", Context.MODE_PRIVATE)
 
-    private val _theme = MutableStateFlow(loadTheme())
-    val theme: StateFlow<ThemeOption> = _theme.asStateFlow()
+    val theme = MutableStateFlow(ThemeOption.fromStored(prefs.getString(KEY_THEME, null)))
+    val favorites = MutableStateFlow(prefs.getStringSet(KEY_FAVORITES, emptySet())!!.toSet())
+    val hidden = MutableStateFlow(prefs.getStringSet(KEY_HIDDEN, emptySet())!!.toSet())
+    val order = MutableStateFlow(prefs.getString(KEY_ORDER, "")!!.split(',').filter { it.isNotBlank() })
+    val launches = MutableStateFlow(
+        prefs.getStringSet(KEY_LAUNCHES, emptySet())!!.mapNotNull { e ->
+            e.substringAfterLast('=').toLongOrNull()?.let { e.substringBeforeLast('=') to it }
+        }.toMap()
+    )
+    val gridColumns = MutableStateFlow(prefs.getInt(KEY_GRID_COLUMNS, 5))
+    val showSeconds = MutableStateFlow(prefs.getBoolean(KEY_SHOW_SECONDS, false))
+    val showLabels = MutableStateFlow(prefs.getBoolean(KEY_SHOW_LABELS, true))
+    val ambient = MutableStateFlow(prefs.getBoolean(KEY_AMBIENT, true))
 
-    private val _favorites = MutableStateFlow(loadFavorites())
-    val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
+    fun setTheme(v: ThemeOption) = put(theme, v) { putString(KEY_THEME, v.name) }
+    fun setGridColumns(v: Int) = v.coerceIn(3, 7).let { c -> put(gridColumns, c) { putInt(KEY_GRID_COLUMNS, c) } }
+    fun setShowSeconds(v: Boolean) = put(showSeconds, v) { putBoolean(KEY_SHOW_SECONDS, v) }
+    fun setShowLabels(v: Boolean) = put(showLabels, v) { putBoolean(KEY_SHOW_LABELS, v) }
+    fun setAmbient(v: Boolean) = put(ambient, v) { putBoolean(KEY_AMBIENT, v) }
 
-    private val _gridColumns = MutableStateFlow(prefs.getInt(KEY_GRID_COLUMNS, 5))
-    val gridColumns: StateFlow<Int> = _gridColumns.asStateFlow()
+    fun toggleFavorite(pkg: String) = toggle(favorites, KEY_FAVORITES, pkg)
+    fun toggleHidden(pkg: String) = toggle(hidden, KEY_HIDDEN, pkg)
 
-    private val _showSeconds = MutableStateFlow(prefs.getBoolean(KEY_SHOW_SECONDS, false))
-    val showSeconds: StateFlow<Boolean> = _showSeconds.asStateFlow()
+    fun setOrder(pkgs: List<String>) = put(order, pkgs) { putString(KEY_ORDER, pkgs.joinToString(",")) }
 
-    private val _showLabels = MutableStateFlow(prefs.getBoolean(KEY_SHOW_LABELS, true))
-    val showLabels: StateFlow<Boolean> = _showLabels.asStateFlow()
-
-    fun setTheme(theme: ThemeOption) {
-        prefs.edit().putString(KEY_THEME, theme.name).apply()
-        _theme.value = theme
+    fun recordLaunch(pkg: String, at: Long = System.currentTimeMillis()) {
+        // ponytail: keep the 20 latest launches, enough for the Recents row and "opened 2 h ago".
+        val m = (launches.value + (pkg to at)).entries.sortedByDescending { it.value }.take(20).associate { it.toPair() }
+        put(launches, m) { putStringSet(KEY_LAUNCHES, m.map { "${it.key}=${it.value}" }.toSet()) }
     }
 
-    fun toggleFavorite(packageName: String) {
-        val current = _favorites.value.toMutableSet()
-        if (current.contains(packageName)) {
-            current.remove(packageName)
-        } else {
-            current.add(packageName)
-        }
-        prefs.edit().putStringSet(KEY_FAVORITES, current).apply()
-        _favorites.value = current
+    private fun toggle(flow: MutableStateFlow<Set<String>>, key: String, pkg: String) {
+        val s = if (pkg in flow.value) flow.value - pkg else flow.value + pkg
+        put(flow, s) { putStringSet(key, s) }
     }
 
-    fun setGridColumns(columns: Int) {
-        val sanitized = columns.coerceIn(3, 7)
-        prefs.edit().putInt(KEY_GRID_COLUMNS, sanitized).apply()
-        _gridColumns.value = sanitized
-    }
-
-    fun setShowSeconds(show: Boolean) {
-        prefs.edit().putBoolean(KEY_SHOW_SECONDS, show).apply()
-        _showSeconds.value = show
-    }
-
-    fun setShowLabels(show: Boolean) {
-        prefs.edit().putBoolean(KEY_SHOW_LABELS, show).apply()
-        _showLabels.value = show
-    }
-
-    private fun loadTheme(): ThemeOption {
-        val raw = prefs.getString(KEY_THEME, ThemeOption.WATER_NEON.name)
-        return try {
-            ThemeOption.valueOf(raw ?: ThemeOption.WATER_NEON.name)
-        } catch (_: Exception) {
-            ThemeOption.WATER_NEON
-        }
-    }
-
-    private fun loadFavorites(): Set<String> {
-        return prefs.getStringSet(KEY_FAVORITES, emptySet()) ?: emptySet()
+    private inline fun <T> put(flow: MutableStateFlow<T>, v: T, write: android.content.SharedPreferences.Editor.() -> Unit) {
+        prefs.edit().apply(write).apply()
+        flow.value = v
     }
 
     companion object {
         private const val KEY_THEME = "key_theme"
         private const val KEY_FAVORITES = "key_favorites"
+        private const val KEY_HIDDEN = "key_hidden"
+        private const val KEY_ORDER = "key_order"
+        private const val KEY_LAUNCHES = "key_launches"
         private const val KEY_GRID_COLUMNS = "key_grid_columns"
         private const val KEY_SHOW_SECONDS = "key_show_seconds"
         private const val KEY_SHOW_LABELS = "key_show_labels"
+        private const val KEY_AMBIENT = "key_ambient"
     }
 }
