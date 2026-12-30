@@ -22,6 +22,12 @@ class LogicTest {
         assertEquals("dns.example.org", dnsName("dns.example.org"))
     }
 
+    @Test fun fastAnimatorBlocksOnlyAnEnabledAmazonMenu() {
+        assertEquals(true, amazonMenuBlocked(stockEnabled = true, animatorScale = 0.5f))
+        assertEquals(false, amazonMenuBlocked(stockEnabled = true, animatorScale = 1f))
+        assertEquals(false, amazonMenuBlocked(stockEnabled = false, animatorScale = 0.5f))
+    }
+
     @Test fun relativeTimeBuckets() {
         val now = 10L * 86_400_000
         assertEquals("Ouverte à l'instant", relativeTime(now - 20_000, now))

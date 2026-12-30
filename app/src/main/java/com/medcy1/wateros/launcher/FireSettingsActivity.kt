@@ -3,6 +3,7 @@ package com.medcy1.wateros.launcher
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,7 @@ import com.medcy1.wateros.launcher.ui.Gutter
 import com.medcy1.wateros.launcher.ui.PanelRow
 import com.medcy1.wateros.launcher.ui.Subtitles
 import com.medcy1.wateros.launcher.ui.houseLight
+import com.medcy1.wateros.launcher.ui.panelNote
 import kotlinx.coroutines.delay
 
 /** One entry of Amazon's settings app, opened by its own intent action. */
@@ -67,7 +69,25 @@ object FireSettings {
                 ai.permission == null || ctx.checkSelfPermission(ai.permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
             }.getOrDefault(false)
         }
+
+    /**
+     * What the list cannot offer, in words. Fire OS 8.1.8.6 reserves some pages for Amazon's own apps
+     * (signature permission); its quick menu still reaches most of them.
+     */
+    fun notes(ctx: Context, available: List<FireSetting>): List<String> = buildList {
+        val stockEnabled = runCatching { ctx.packageManager.getApplicationInfo("com.amazon.tv.launcher", 0).enabled }.getOrDefault(false)
+        val scale = Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        if (amazonMenuBlocked(stockEnabled, scale)) {
+            add("Le menu ☰ d'Amazon est bloqué par des animations trop rapides. Pour le réparer, mettez WaterStick à jour puis lancez « waterstick launcher clean ».")
+        }
+        if (available.isNotEmpty() && available.none { it.action == "android.settings.DISPLAY_SETTINGS" }) {
+            add("Affichage, audio et accessibilité : maintenez la touche Accueil. Préférences et compte : réservés au launcher Amazon.")
+        }
+    }
 }
+
+/** Below 1x, the Fire OS 8.1.8.6 launcher closes its side menu without opening the chosen entry. */
+fun amazonMenuBlocked(stockEnabled: Boolean, animatorScale: Float) = stockEnabled && animatorScale < 1f
 
 /** Answers amazon.intent.action.MAINSETTINGS (the quick menu's Settings button) with the list above. */
 class FireSettingsActivity : ComponentActivity() {
@@ -78,6 +98,7 @@ class FireSettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = PreferencesRepository(this)
         val entries = FireSettings.available(this)
+        val notes = FireSettings.notes(this, entries)
         setContent {
             val theme by prefs.theme.collectAsState()
             WaterOSTheme(theme) {
@@ -94,6 +115,7 @@ class FireSettingsActivity : ComponentActivity() {
                             Text("Cet appareil n'a pas les réglages Fire TV.", style = Type.body, color = c.dim, modifier = Modifier.padding(start = 16.dp))
                         }
                         LazyColumn {
+                            notes.forEach { panelNote(it) }
                             itemsIndexed(entries, key = { _, s -> s.action }) { i, s ->
                                 PanelRow(s.label, { open(s) }, if (i == 0) Modifier.focusRequester(first) else Modifier, dense = true)
                             }

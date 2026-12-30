@@ -16,7 +16,7 @@ WaterOS ne réimplémente jamais ce qu'un autre paquet système fait déjà. Il 
 | Apps, favoris, récents, réorganisation, masquage | WaterOS | – | Fait |
 | Toutes les apps (`android.intent.action.ALL_APPS`) | Launcher | Redirigé | Fait : ouvre l'accueil WaterOS |
 | Récents (`com.amazon.tv.action.NAVIGATE_TO_RECENTS`) | Launcher | Redirigé | Fait : ouvre l'accueil WaterOS |
-| Menu Paramètres (`amazon.intent.action.MAINSETTINGS`) | Launcher (`MainSettingsActivity`) | Plus de cible ; le bouton Paramètres du menu rapide ne mène nulle part | Fait : `FireSettingsActivity` ouvre chaque page de `com.amazon.tv.settings.v2` |
+| Menu Paramètres (`amazon.intent.action.MAINSETTINGS`) | Launcher (`MainSettingsActivity`) | Plus de cible ; le bouton Paramètres du menu rapide ne mène nulle part | Fait : `FireSettingsActivity` ouvre les pages de `com.amazon.tv.settings.v2`. Fire OS 8.1.8.6 réserve Affichage et sons, Préférences, Compte et la recherche de réglages aux apps Amazon (`LAUNCHER_SETTINGS`, signature) : Affichage, audio et accessibilité restent dans le menu rapide, le reste demande `waterstick launcher stock` |
 | Menu rapide (appui long sur Home) : veille, duplication d'écran, réglages | `com.amazon.tv.quicksettings.ui` | Intact | – |
 | Recherche vocale Alexa (« cherche… ») | vizzini → `SHOW_SEARCH_RESULTS` vers le paquet de `NF_SEARCH_PACKAGE` / `FF_SEARCH_PACKAGE` | Redirigée vers WaterOS par `launcher replace` | Fait : `SearchActivity` (intent simulé ; à valider à la voix) |
 | Recherche texte (`com.amazon.intent.action.SHOW_TEXT_SEARCH`) | vizzini, implicite si le paquet NF sait la traiter | Redirigée | Fait : `SearchActivity`, clavier ouvert d'office |

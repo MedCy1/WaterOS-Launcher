@@ -157,6 +157,11 @@ fun LazyListScope.panelSection(text: String) = item {
     Text(text, style = Type.section, color = Hall.colors.dim, modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp))
 }
 
+/** A sentence between rows: information, never focusable. */
+fun LazyListScope.panelNote(text: String) = item {
+    Text(text, style = Type.body, color = Hall.colors.dim, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+}
+
 /** Focus is the seats' language: a lifted velvet with a brass line, never a brass slab. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -260,6 +265,7 @@ fun SettingsPanel(
     val usage = remember { hasUsageAccess(ctx) }
     val saver = remember { screensaverState(ctx) }
     val fire = remember { FireSettings.available(ctx) }
+    val notes = remember { FireSettings.notes(ctx, fire) }
     val cols by prefs.gridColumns.collectAsState()
     val ambient by prefs.ambient.collectAsState()
     val seconds by prefs.showSeconds.collectAsState()
@@ -268,6 +274,7 @@ fun SettingsPanel(
 
     SidePanel(onDismiss, width = 460.dp) { first ->
         panelTitle("Réglages")
+        notes.forEach { panelNote(it) }
         if (fire.isNotEmpty()) {
             panelSection("Paramètres Fire TV")
             fire.forEachIndexed { i, s ->
