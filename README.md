@@ -11,7 +11,7 @@ Designed as the standalone visual companion to [WaterStick](https://github.com/M
 - **Zero Ads & Zero Telemetry**: Clean, respectful home interface with no banner trailers, sponsored carousels, or commercial trackers.
 - **Ultra-Lightweight Footprint**: Memory footprint of ~45 MB RAM vs 150+ MB for bloated third-party launchers, preserving resources for 4K streaming.
 - **Three Themes**: Velours (default), Ambre and Noir (OLED black).
-- **Search**: installed apps plus results from the apps that support Android TV global search, by keyboard or through Alexa.
+- **Search**: installed apps plus results from the apps that support Android TV global search, by keyboard. Alexa voice search does not reach WaterOS on Fire OS 8.1.8.6 (see `docs/PARITY.md`).
 - **Native D-Pad TV Focus**: Built specifically for remote controls using `androidx.tv:tv-foundation` with fluid scaling and spatial focus transitions.
 - **Fire OS Watchdog Bypass**: Includes both direct home category intent priority (priority 1000) and an internal accessibility bridge service to intercept physical remote Home key presses.
 

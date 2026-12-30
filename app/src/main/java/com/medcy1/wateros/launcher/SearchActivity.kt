@@ -88,6 +88,7 @@ import kotlinx.coroutines.launch
  * com.amazon.tv.action.SHOW_SEARCH_RESULTS with the spoken words in `term`/`text`, and
  * com.amazon.intent.action.SHOW_TEXT_SEARCH for the keyboard, to the package named in
  * Settings.Global NF_SEARCH_PACKAGE / FF_SEARCH_PACKAGE (set by `waterstick launcher replace`).
+ * Fire OS 8.1.8.6 ignores those keys, so no voice request arrives there (docs/PARITY.md).
  * Results come from the apps themselves through Android TV's global-search providers (data/Search.kt).
  */
 class SearchActivity : ComponentActivity() {
