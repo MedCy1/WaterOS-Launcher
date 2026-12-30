@@ -10,11 +10,8 @@ Designed as the standalone visual companion to [WaterStick](https://github.com/M
 
 - **Zero Ads & Zero Telemetry**: Clean, respectful home interface with no banner trailers, sponsored carousels, or commercial trackers.
 - **Ultra-Lightweight Footprint**: Memory footprint of ~45 MB RAM vs 150+ MB for bloated third-party launchers, preserving resources for 4K streaming.
-- **Multi-Theme Engine**:
-  - **Water Neon (Default)**: Deep midnight slate with electric cyan highlights and teal glows.
-  - **OLED Pure Black**: Absolute black (#000000) for zero emission on OLED displays.
-  - **Nordic Frost**: Arctic slate-blue with crisp ice-blue accents.
-  - **Cyber Amber**: Charcoal dark with cinema amber highlights.
+- **Three Themes**: Velours (default), Ambre and Noir (OLED black).
+- **Search**: installed apps plus results from the apps that support Android TV global search, by keyboard or through Alexa.
 - **Native D-Pad TV Focus**: Built specifically for remote controls using `androidx.tv:tv-foundation` with fluid scaling and spatial focus transitions.
 - **Fire OS Watchdog Bypass**: Includes both direct home category intent priority (priority 1000) and an internal accessibility bridge service to intercept physical remote Home key presses.
 
@@ -36,10 +33,13 @@ WaterStick automatically provisions WaterOS Launcher, grants necessary permissio
 
 ```bash
 # Connect to Fire TV
-waterstick connect 192.168.1.50:5555
+waterstick connect <FIRE_TV_IP>:5555
 
-# Sideload and activate WaterOS Launcher
-waterstick sideload install wateros-launcher
+# Sideload WaterOS Launcher
+waterstick install wateros-launcher
+
+# Make it the home screen (undo with: waterstick launcher stock)
+waterstick launcher replace
 ```
 
 ---
@@ -47,8 +47,8 @@ waterstick sideload install wateros-launcher
 ## Manual Build
 
 Requirements:
-- Android SDK (API 34)
-- JDK 17+
+- Android SDK (API 35)
+- JDK 17
 
 ```bash
 # Assemble release APK

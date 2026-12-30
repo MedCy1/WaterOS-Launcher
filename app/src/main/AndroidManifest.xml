@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature
         android:name="android.software.leanback"
@@ -8,8 +9,18 @@
         android:name="android.hardware.touchscreen"
         android:required="false" />
 
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- A launcher lists every installed app. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <!-- Search result thumbnails come from the apps' providers as https URLs. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Granted by WaterStick over ADB (appops); without it Recents uses WaterOS's own launch history. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <application
         android:allowBackup="true"
@@ -45,6 +56,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
+            <!-- Entry points the stock launcher owned: the grid and Récents live on the home screen. -->
+            <intent-filter>
+                <action android:name="android.intent.action.ALL_APPS" />
+                <action android:name="com.amazon.tv.action.NAVIGATE_TO_RECENTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
             <!-- Leanback TV Launcher Drawer -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -57,6 +75,52 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Fire TV's main settings menu lived in Amazon's launcher, which WaterStick disables.
+             The quick menu (long press Home) still fires MAINSETTINGS; this list answers it. -->
+        <activity
+            android:name=".FireSettingsActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Paramètres Fire TV"
+            android:screenOrientation="landscape"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="amazon.intent.action.MAINSETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Search: the remote's search key and Alexa's voice/text search, routed here by
+             Settings.Global NF_SEARCH_PACKAGE / FF_SEARCH_PACKAGE (waterstick launcher replace). -->
+        <activity
+            android:name=".SearchActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="Recherche"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape"
+            android:windowSoftInputMode="stateHidden|adjustNothing">
+            <intent-filter>
+                <action android:name="com.amazon.tv.action.SHOW_SEARCH_RESULTS" />
+                <action android:name="com.amazon.tv.action.SHOW_DIRECTIVE_SEARCH_RESULTS" />
+                <action android:name="com.amazon.intent.action.SHOW_TEXT_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- System screensaver: the board clock. Selected with
+             settings put secure screensaver_components com.medcy1.wateros.launcher/.service.BoardDream -->
+        <service
+            android:name=".service.BoardDream"
+            android:exported="true"
+            android:label="WaterOS"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
 
         <!-- Accessibility Service to ensure seamless hardware Home key routing -->
         <service
